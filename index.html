@@ -1,0 +1,552 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KM Insight — UKM Knowledge Operations Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ═══════ LOADING OVERLAY ═══════ -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Initializing KM Insight Dashboard...</div>
+</div>
+
+<!-- ═══════ TOP BAR ═══════ -->
+<header class="topbar">
+  <div class="topbar-logo">
+    <div class="icon-box">UKM</div>
+    KM Insight
+    <span class="tagline">Knowledge Operations Dashboard</span>
+  </div>
+  <div class="topbar-right">
+    <button class="topbar-btn" title="Notifications" id="notifBtn">
+      N<div class="badge-pip">3</div>
+    </button>
+    <button class="topbar-btn" title="Settings">S</button>
+    <div class="user-chip">
+      <div class="avatar">KO</div>
+      KM Operator
+    </div>
+  </div>
+</header>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">Overview</div>
+  <div class="sidebar-item active" data-page="executive">
+    <span class="icon">EO</span> Executive Overview
+    <span class="nav-arrow">›</span>
+  </div>
+
+  <div class="sidebar-section">Knowledge Management</div>
+  <div class="sidebar-item" data-page="lifecycle">
+    <span class="icon">LC</span> Content Lifecycle
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="contributors">
+    <span class="icon">CC</span> Contributor Center
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="governance">
+    <span class="icon">GH</span> Governance Health
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="taxonomy">
+    <span class="icon">TX</span> Taxonomy Explorer
+    <span class="nav-arrow">›</span>
+  </div>
+
+  <div class="sidebar-section">Consumption &amp; Feedback</div>
+  <div class="sidebar-item" data-page="portal">
+    <span class="icon">PU</span> Portal Usage
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="search">
+    <span class="icon">SA</span> Search Analytics
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="channel">
+    <span class="icon">CH</span> Channel Consumption
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="agentqa">
+    <span class="icon">QA</span> Agent QA Issue Localization
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="badcase">
+    <span class="icon">BC</span> Bad Case &amp; Tasks
+    <span class="nav-arrow">›</span>
+  </div>
+
+  <div class="sidebar-section">Value &amp; AI Resources</div>
+  <div class="sidebar-item" data-page="value">
+    <span class="icon">KV</span> Knowledge Value
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="feedback">
+    <span class="icon">FR</span> Feedback &amp; Resolution
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="features">
+    <span class="icon">AI</span> AI Feature Adoption
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="tokens">
+    <span class="icon">TC</span> Token &amp; Cost Observatory
+    <span class="nav-arrow">›</span>
+  </div>
+  <div class="sidebar-item" data-page="localmodels">
+    <span class="icon">LM</span> Local Model Efficiency
+    <span class="nav-arrow">›</span>
+  </div>
+</nav>
+
+<!-- ═══════ MAIN CONTENT ═══════ -->
+<main class="main">
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar" id="filterBar">
+    <span class="filter-label">Time</span>
+    <select class="filter-select" data-filter="timeRange"><option value="7d">Last 7 Days</option><option value="30d" selected>Last 30 Days</option><option value="90d">Last Quarter</option><option value="365d">Last Year</option></select>
+
+    <span class="filter-label">Product</span>
+    <select class="filter-select" data-filter="product"><option value="All">All Products</option><option value="ISG">ISG</option><option value="IDG">IDG</option><option value="MBG">MBG</option></select>
+
+    <span class="filter-label">Topic</span>
+    <select class="filter-select" data-filter="topic"><option value="All">All Topics</option><option value="Technical Knowledge">Technical Knowledge</option><option value="SOP">SOP</option><option value="How-To">How-To</option><option value="Product Knowledge">Product Knowledge</option></select>
+
+    <span class="filter-label">Location</span>
+    <select class="filter-select" data-filter="location"><option value="All">All Locations</option><option value="NA">North America</option><option value="EMEA">EMEA</option><option value="AP">Asia Pacific</option><option value="LA">Latin America</option></select>
+
+    <span class="filter-label">Service</span>
+    <select class="filter-select" data-filter="service"><option value="All">All Offerings</option><option value="Premier Support">Premier Support</option><option value="Standard Warranty">Standard Warranty</option><option value="Premium Care">Premium Care</option></select>
+
+    <button class="filter-reset" id="filterReset" disabled>Reset Filters</button>
+  </div>
+
+  <!-- ═══════ PAGE: Executive Overview ═══════ -->
+  <div class="page-panel active" id="page-executive">
+    <div class="page-header">
+      <div class="page-title">Executive Overview</div>
+      <div class="page-subtitle">At-a-glance health snapshot for leadership and KM operations · Last 30 Days</div>
+    </div>
+
+    <div class="kpi-row cols-4" id="execKPIs"></div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Consumption by Topic</div><span class="card-badge blue">Distribution</span></div>
+        <div class="chart-wrap"><canvas id="execTopicDonut"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Daily View Trend</div><span class="card-badge blue">30-Day</span></div>
+        <div class="chart-wrap"><canvas id="execViewTrend"></canvas></div>
+        <div class="tooltip-row"><span><span class="tooltip-dot" style="background:#1A56DB"></span>Total Views</span><span><span class="tooltip-dot" style="background:#93C5FD;border:2px dashed #1A56DB"></span>Unique Visitors</span></div>
+      </div>
+    </div>
+
+    <div class="chart-row cols-2-1">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Top Contributors</div><span class="card-badge green">This Month</span></div>
+        <table class="data-table" id="execContribTable"></table>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Active Alerts</div><span class="card-badge red">Requires Attention</span></div>
+        <div class="alert-list" id="execAlerts"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Content Lifecycle ═══════ -->
+  <div class="page-panel" id="page-lifecycle">
+    <div class="page-header">
+      <div class="page-title">Content Lifecycle</div>
+      <div class="page-subtitle">Monitor knowledge assets through lifecycle stages, SLA tracking, and governance health</div>
+    </div>
+    <div class="kpi-row cols-5" id="lcKPIs"></div>
+
+    <div class="chart-row cols-1">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Monthly Lifecycle Distribution</div><span class="card-badge blue">12-Month Trend</span></div>
+        <div class="chart-wrap"><canvas id="lcStackedBar"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Draft Aging Analysis</div><span class="card-badge amber">Stale &gt;60d in Red</span></div>
+        <div class="chart-wrap"><canvas id="lcDraftAging"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Approval Timeline</div><span class="card-badge blue">Avg Days per Stage</span></div>
+        <div class="chart-wrap"><canvas id="lcApprovalTimeline"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Expiring &amp; Orphaned Articles</div><button class="btn btn-outline btn-sm">Export CSV</button></div>
+      <table class="data-table" id="lcExpiringTable"></table>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Contributor Center ═══════ -->
+  <div class="page-panel" id="page-contributors">
+    <div class="page-header">
+      <div class="page-title">Contributor Center</div>
+      <div class="page-subtitle">Track contributor productivity, quality, and review cycle performance</div>
+    </div>
+    <div class="kpi-row cols-4" id="contribKPIs"></div>
+
+    <div class="chart-row cols-2-1">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Contributor Leaderboard</div><span class="card-badge green">Top 10</span></div>
+        <table class="data-table" id="contribLeaderboard"></table>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent Activity</div><span class="card-badge blue">Live</span></div>
+        <div class="alert-list" id="contribActivity"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Contributor Quality Matrix</div><span class="card-badge blue">Views vs. Helpful%</span></div>
+      <div class="chart-wrap"><canvas id="contribScatter"></canvas></div>
+      <div class="tooltip-row"><span><span class="tooltip-dot" style="background:var(--blue-600)"></span>Target Zone: High Views + High Quality</span><span>Bubble size = Article count</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Governance Health ═══════ -->
+  <div class="page-panel" id="page-governance">
+    <div class="page-header">
+      <div class="page-title">Governance Health</div>
+      <div class="page-subtitle">Monitor content quality, broken links, metadata compliance, and taxonomy hygiene</div>
+    </div>
+    <div class="kpi-row cols-4" id="govKPIs"></div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Broken Links Trend</div><span class="card-badge red">6-Month</span></div>
+        <div class="chart-wrap"><canvas id="govBrokenTrend"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Orphaned Articles by Topic</div><span class="card-badge amber">Zero Views &gt;180d</span></div>
+        <div class="chart-wrap"><canvas id="govOrphanedBar"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Unused Tags <small style="font-weight:400;color:var(--gray-400);">(Last 180 Days)</small></div><button class="btn btn-outline btn-sm">Manage Tags</button></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;" id="govUnusedTags"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Taxonomy Explorer ═══════ -->
+  <div class="page-panel" id="page-taxonomy">
+    <div class="page-header">
+      <div class="page-title">Taxonomy Explorer</div>
+      <div class="page-subtitle">Visualize taxonomy hierarchy coverage, distribution, and identify content gaps</div>
+    </div>
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Taxonomy Hierarchy</div><span class="card-badge blue">5 Dimensions</span></div>
+        <div id="taxTree" style="font-size:13px;line-height:1.8;font-family:var(--font-mono);color:var(--gray-700);"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Articles per Product Family</div><span class="card-badge blue">Ranking</span></div>
+        <div class="chart-wrap"><canvas id="taxTreemap"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Low Coverage Nodes</div><span class="card-badge amber">Needs Attention</span></div>
+        <div class="alert-list" id="taxLowCoverage"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Taxonomy Gaps</div><span class="card-badge red">Zero Articles, Active Search</span></div>
+        <div class="alert-list" id="taxGaps"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Portal Usage ═══════ -->
+  <div class="page-panel" id="page-portal">
+    <div class="page-header">
+      <div class="page-title">Portal Usage</div>
+      <div class="page-subtitle">Track UKM Portal consumption — views, visitors, engagement, and geographic distribution</div>
+    </div>
+    <div class="kpi-row cols-5" id="portalKPIs"></div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Daily Views &amp; Visitors</div><span class="card-badge blue">30-Day</span></div>
+        <div class="chart-wrap"><canvas id="portalDailyView"></canvas></div>
+        <div class="tooltip-row"><span><span class="tooltip-dot" style="background:var(--blue-600)"></span>Total Views</span><span><span class="tooltip-dot" style="background:var(--blue-300);border:2px dashed var(--blue-400)"></span>Unique Visitors</span></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Views by Product (Top 10)</div><span class="card-badge blue">Ranking</span></div>
+        <div class="chart-wrap"><canvas id="portalProductBar"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Views by Region</div><span class="card-badge blue">Geographic</span></div>
+        <div class="chart-wrap"><canvas id="portalRegionBar"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Views by Device Type</div><span class="card-badge blue">Platform</span></div>
+        <div class="chart-wrap"><canvas id="portalDeviceDonut"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Search Analytics ═══════ -->
+  <div class="page-panel" id="page-search">
+    <div class="page-header">
+      <div class="page-title">Search Analytics</div>
+      <div class="page-subtitle">Analyze search behavior, identify knowledge gaps, and monitor search effectiveness</div>
+    </div>
+    <div class="kpi-row cols-4" id="searchKPIs"></div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Search Funnel</div><span class="card-badge blue">Conversion: ~40%</span></div>
+        <div class="chart-wrap"><canvas id="searchFunnel"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Top Search Terms</div><span class="card-badge blue">By Volume</span></div>
+        <div class="chart-wrap"><canvas id="searchTopTerms"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Zero-Result Search Terms</div><span class="card-badge red">Action Required</span></div>
+      <table class="data-table" id="searchZeroResult"></table>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Channel Consumption ═══════ -->
+  <div class="page-panel" id="page-channel">
+    <div class="page-header">
+      <div class="page-title">Channel Consumption</div>
+      <div class="page-subtitle">Locate knowledge issues from downstream channel usage, Agent evidence, and user feedback</div>
+    </div>
+    <div class="kpi-row cols-5" id="channelKPIs"></div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Knowledge Issue Type</div><span class="card-badge blue">Distribution</span></div>
+        <div class="chart-wrap"><canvas id="chanDonut"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Issue Trend (6 Months)</div><span class="card-badge blue">Trend</span></div>
+        <div class="chart-wrap"><canvas id="chanTrend"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Issue Source by Channel</div><span class="card-badge blue">Application</span></div>
+        <div class="chart-wrap"><canvas id="chanStackedBar"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Knowledge Issue Queue</div><span class="card-badge amber">Requires Review</span></div>
+        <table class="data-table" id="chanIssueTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Agent QA Issue Localization ═══════ -->
+  <div class="page-panel" id="page-agentqa">
+    <div class="page-header">
+      <div class="page-title">Agent QA Issue Localization</div>
+      <div class="page-subtitle">Classify Agent QA failures by root cause and route knowledge-related cases back to Channel Consumption</div>
+    </div>
+    <div class="kpi-row cols-5" id="agentqaKPIs"></div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Root Cause Distribution</div><span class="card-badge blue">QA Result</span></div>
+        <div class="chart-wrap"><canvas id="agentqaRootDonut"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">QA Trend by Granularity</div><span class="card-badge blue">By Turn / Session</span></div>
+        <div class="chart-wrap"><canvas id="agentqaTrend"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Closure Status</div><span class="card-badge green">Current Sprint</span></div>
+        <div class="chart-wrap"><canvas id="agentqaStatusBar"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Agent QA Cases</div><span class="card-badge amber">Root Cause Review</span></div>
+        <table class="data-table" id="agentqaCaseTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Bad Case & Tasks ═══════ -->
+  <div class="page-panel" id="page-badcase">
+    <div class="page-header">
+      <div class="page-title">Bad Case &amp; Optimization Tasks</div>
+      <div class="page-subtitle">Track feedback-driven optimization tasks, Bad Case analysis, and improvement closed-loop</div>
+    </div>
+    <div class="kpi-row cols-5" id="bcKPIs"></div>
+
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Tasks by Type</div><span class="card-badge blue">Categorization</span></div>
+        <div class="chart-wrap"><canvas id="bcTaskTypeDonut"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Bad Case by Source</div><span class="card-badge amber">Root Cause</span></div>
+        <div class="chart-wrap"><canvas id="bcSourceBar"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Bad Case Tasks — Requires Action</div><button class="btn btn-primary btn-sm">+ New Task</button></div>
+      <table class="data-table" id="bcTaskTable"></table>
+    </div>
+
+    <div class="chart-row cols-1" style="margin-top:22px;">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Task Status Breakdown</div><span class="card-badge blue">Current Sprint</span></div>
+        <div class="chart-wrap"><canvas id="bcStatusBar"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Knowledge Value ═══════ -->
+  <div class="page-panel" id="page-value">
+    <div class="page-header">
+      <div class="page-title">Knowledge Value</div>
+      <div class="page-subtitle">Show how authored knowledge is called, returned, displayed, cited, used, and linked to outcomes</div>
+    </div>
+    <div class="kpi-row cols-5" id="valueKPIs"></div>
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Knowledge Value Funnel</div><span class="card-badge blue">Event chain</span></div>
+        <div class="chart-wrap"><canvas id="valueFunnel"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Consumption by Channel</div><span class="card-badge blue">Calls vs used</span></div>
+        <div class="chart-wrap"><canvas id="valueChannel"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">High-Value Knowledge Assets</div><span class="card-badge green">Prioritize improvement</span></div>
+      <table class="data-table" id="valueTable"></table>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Feedback & Resolution ═══════ -->
+  <div class="page-panel" id="page-feedback">
+    <div class="page-header">
+      <div class="page-title">Feedback &amp; Resolution</div>
+      <div class="page-subtitle">Measure downstream feedback and resolution with channel-specific definitions and evidence</div>
+    </div>
+    <div class="kpi-row cols-5" id="feedbackKPIs"></div>
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Outcome Status</div><span class="card-badge green">Evidence-based</span></div>
+        <div class="chart-wrap"><canvas id="feedbackOutcome"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Resolution by Channel</div><span class="card-badge blue">Comparable definitions required</span></div>
+        <div class="chart-wrap"><canvas id="feedbackChannel"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Feedback Evidence Queue</div><span class="card-badge amber">Review unknowns</span></div>
+      <table class="data-table" id="feedbackTable"></table>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: AI Feature Adoption ═══════ -->
+  <div class="page-panel" id="page-features">
+    <div class="page-header">
+      <div class="page-title">AI Feature Adoption</div>
+      <div class="page-subtitle">Track feature availability, enablement, active use, and adoption by channel and user cohort</div>
+    </div>
+    <div class="kpi-row cols-5" id="featureKPIs"></div>
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Feature Adoption</div><span class="card-badge blue">Enabled vs used</span></div>
+        <div class="chart-wrap"><canvas id="featureAdoption"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">AI Usage by Channel</div><span class="card-badge blue">Monthly calls</span></div>
+        <div class="chart-wrap"><canvas id="featureChannel"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Feature Configuration &amp; Usage</div><span class="card-badge amber">Toggle state matters</span></div>
+      <table class="data-table" id="featureTable"></table>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Token & Cost Observatory ═══════ -->
+  <div class="page-panel" id="page-tokens">
+    <div class="page-header">
+      <div class="page-title">Token &amp; Cost Observatory</div>
+      <div class="page-subtitle">Break down calls, logical tokens, external spend, and savings by function and channel</div>
+    </div>
+    <div class="kpi-row cols-5" id="tokenKPIs"></div>
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Token Consumption by Function</div><span class="card-badge blue">Input + output</span></div>
+        <div class="chart-wrap"><canvas id="tokenFunction"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Estimated Cost Trend</div><span class="card-badge amber">USD equivalent</span></div>
+        <div class="chart-wrap"><canvas id="tokenTrend"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Model Invocation Ledger</div><span class="card-badge blue">Traceable request IDs</span></div>
+      <table class="data-table" id="tokenTable"></table>
+    </div>
+  </div>
+
+  <!-- ═══════ PAGE: Local Model Efficiency ═══════ -->
+  <div class="page-panel" id="page-localmodels">
+    <div class="page-header">
+      <div class="page-title">Local Model Efficiency</div>
+      <div class="page-subtitle">Compare local embedding, rerank, and LLM serving against equivalent external API usage</div>
+    </div>
+    <div class="kpi-row cols-5" id="localKPIs"></div>
+    <div class="chart-row cols-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Local vs External Calls</div><span class="card-badge green">Avoided API calls</span></div>
+        <div class="chart-wrap"><canvas id="localCalls"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Savings by Model Type</div><span class="card-badge green">Equivalent external cost</span></div>
+        <div class="chart-wrap"><canvas id="localSavings"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Local Serving Performance</div><span class="card-badge blue">Capacity &amp; quality</span></div>
+      <table class="data-table" id="localTable"></table>
+    </div>
+  </div>
+
+
+</main>
+
+<!-- ═══════ SCRIPTS ═══════ -->
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
